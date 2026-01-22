@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<!-- saved from url=(0064)file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpsCore | Operations Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="./demo-with-skill_files/css2" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Industrial dark palette with electric accents */
+            --bg-primary: #0a0c0f;
+            --bg-secondary: #12151a;
+            --bg-tertiary: #1a1e25;
+            --bg-elevated: #22272f;
+
+            --surface-border: rgba(255, 255, 255, 0.06);
+            --surface-border-hover: rgba(255, 255, 255, 0.12);
+
+            --text-primary: #f0f2f5;
+            --text-secondary: #8b919a;
+            --text-tertiary: #5c6370;
+
+            /* Electric teal accent */
+            --accent-primary: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.15);
+            --accent-subtle: rgba(0, 212, 170, 0.08);
+
+            /* Status colors */
+            --status-success: #00d4aa;
+            --status-warning: #ffb224;
+            --status-critical: #ff6b6b;
+
+            /* Typography */
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            /* Spacing scale */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Focus styles for accessibility */
+        :focus-visible {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* Skip link for accessibility */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: var(--space-md);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 0 0 8px 8px;
+            z-index: 9999;
+            transition: top var(--transition-fast);
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* ===== TOP NAVIGATION ===== */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 12, 15, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .nav-logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #00a88a 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .nav-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-title span {
+            color: var(--text-tertiary);
+            font-weight: 400;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            list-style: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .nav-link[aria-current="page"] {
+            color: var(--accent-primary);
+            background: var(--accent-subtle);
+        }
+
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+            opacity: 0.7;
+        }
+
+        .nav-link[aria-current="page"] svg {
+            opacity: 1;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid rgba(0, 212, 170, 0.2);
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-primary);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--accent-glow); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 4px var(--accent-glow); }
+        }
+
+        .nav-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-elevated) 100%);
+            border: 2px solid var(--surface-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: border-color var(--transition-fast);
+        }
+
+        .nav-avatar:hover {
+            border-color: var(--accent-primary);
+        }
+
+        /* Mobile menu button */
+        .mobile-menu-btn {
+            display: none;
+            padding: var(--space-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-2xl) var(--space-lg);
+        }
+
+        /* ===== HERO STATS SECTION ===== */
+        .hero-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .hero-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+            gap: var(--space-md);
+        }
+
+        .hero-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .hero-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .hero-title {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+        }
+
+        .last-updated {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .last-updated svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .stat-card {
+            position: relative;
+            background: var(--bg-secondary);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: var(--space-xl);
+            overflow: hidden;
+            transition: all var(--transition-smooth);
+            animation: fadeSlideUp 0.6s ease-out backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:hover {
+            border-color: var(--surface-border-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            opacity: 0;
+            transition: opacity var(--transition-smooth);
+        }
+
+        .stat-card:hover::before {
+            opacity: 0.5;
+        }
+
+        /* Decorative corner accent */
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity var(--transition-smooth);
+        }
+
+        .stat-card:hover::after {
+            opacity: 1;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .stat-icon.success {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--status-success);
+        }
+
+        .stat-icon.warning {
+            background: rgba(255, 178, 36, 0.1);
+            color: var(--status-warning);
+        }
+
+        .stat-icon.info {
+            background: rgba(99, 179, 237, 0.1);
+            color: #63b3ed;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .stat-trend.up {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--status-success);
+        }
+
+        .stat-trend.down {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--status-critical);
+        }
+
+        .stat-trend svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: var(--space-sm);
+        }
+
+        .stat-value .unit {
+            font-size: 0.5em;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            margin-left: var(--space-xs);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .stat-sublabel {
+            color: var(--text-tertiary);
+            font-size: 0.75rem;
+            margin-top: var(--space-xs);
+        }
+
+        /* Sparkline */
+        .stat-sparkline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            opacity: 0.3;
+        }
+
+        .stat-sparkline svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ===== CONTROL PANEL ===== */
+        .control-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            animation: fadeSlideUp 0.6s ease-out 0.4s backwards;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .control-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .control-label svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.6;
+        }
+
+        /* Time Range Selector */
+        .time-range-selector {
+            display: flex;
+            align-items: center;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 4px;
+            gap: 2px;
+        }
+
+        .time-range-selector input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .time-range-option {
+            padding: var(--space-sm) var(--space-md);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .time-range-option:hover {
+            color: var(--text-secondary);
+        }
+
+        input[type="radio"]:checked + .time-range-option {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="radio"]:focus-visible + .time-range-option {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* Custom Date Input */
+        .custom-date-wrapper {
+            position: relative;
+        }
+
+        .custom-date-input {
+            padding: var(--space-sm) var(--space-md);
+            padding-right: 36px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color var(--transition-fast);
+        }
+
+        .custom-date-input:hover,
+        .custom-date-input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .custom-date-wrapper svg {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--text-tertiary);
+            pointer-events: none;
+        }
+
+        /* Refresh Button */
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #00a88a 100%);
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-display);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--bg-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 2px 12px var(--accent-glow);
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+
+        .refresh-btn svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .refresh-btn:hover svg {
+            transform: rotate(180deg);
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Auto-refresh toggle */
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .auto-refresh-label {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--bg-tertiary);
+            border-radius: 100px;
+            transition: background var(--transition-fast);
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: all var(--transition-fast);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--accent-primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(18px);
+            background: var(--bg-primary);
+        }
+
+        .toggle-switch input:focus-visible + .toggle-slider {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-card:nth-child(3) {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 var(--space-md);
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .nav-status {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            main {
+                padding: var(--space-xl) var(--space-md);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card:nth-child(3) {
+                grid-column: span 1;
+            }
+
+            .hero-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                justify-content: space-between;
+            }
+
+            .time-range-selector {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .refresh-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-card {
+                padding: var(--space-lg);
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .time-range-option {
+                padding: var(--space-sm) var(--space-sm);
+            }
+        }
+
+        /* ===== REDUCED MOTION ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .status-dot {
+                animation: none;
+            }
+        }
+
+        /* ===== HIGH CONTRAST MODE ===== */
+        @media (prefers-contrast: high) {
+            :root {
+                --surface-border: rgba(255, 255, 255, 0.3);
+                --text-secondary: #b0b5bd;
+                --text-tertiary: #888e99;
+            }
+
+            .stat-card {
+                border-width: 2px;
+            }
+        }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            body::before {
+                display: none;
+            }
+
+            .top-nav {
+                position: static;
+                background: white;
+                color: black;
+            }
+
+            .control-panel {
+                display: none;
+            }
+
+            .stat-card {
+                break-inside: avoid;
+                border: 1px solid #ccc;
+            }
+        }
+
+        /* Visually Hidden Utility */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Top Navigation -->
+    <nav class="top-nav" role="navigation" aria-label="Main navigation">
+        <div class="nav-container">
+            <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" class="nav-brand" aria-label="OpsCore Dashboard Home">
+                <div class="nav-logo" aria-hidden="true">Op</div>
+                <span class="nav-title">OpsCore <span>/ Dashboard</span></span>
+            </a>
+
+            <ul class="nav-links" role="menubar">
+                <li role="none">
+                    <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" class="nav-link" role="menuitem" aria-current="page">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                        </svg>
+                        Overview
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" class="nav-link" role="menuitem">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Analytics
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" class="nav-link" role="menuitem">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        Incidents
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" class="nav-link" role="menuitem">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="nav-status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>All Systems Operational</span>
+                </div>
+                <button class="nav-avatar" aria-label="User menu" aria-haspopup="true">JD</button>
+                <button class="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Hero Stats Section -->
+        <section class="hero-section" aria-labelledby="hero-title">
+            <header class="hero-header">
+                <div class="hero-title-group">
+                    <span class="hero-eyebrow">Real-time Monitoring</span>
+                    <h1 id="hero-title" class="hero-title">Operations Overview</h1>
+                    <p class="hero-subtitle">System health and performance metrics at a glance</p>
+                </div>
+                <div class="last-updated" aria-live="polite">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Last updated: <time id="last-update-time" datetime="2026-01-22T03:31:27.357Z">10:31:27 AM</time></span>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid" role="list" aria-label="Key metrics">
+                <!-- Uptime Stat -->
+                <article class="stat-card" role="listitem">
+                    <div class="stat-header">
+                        <div class="stat-icon success" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-trend up" aria-label="Trending up">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                            +0.02%
+                        </div>
+                    </div>
+                    <div class="stat-value" aria-describedby="uptime-label">
+                        99.98<span class="unit">%</span>
+                    </div>
+                    <div class="stat-label" id="uptime-label">System Uptime</div>
+                    <div class="stat-sublabel">30-day rolling average</div>
+                    <div class="stat-sparkline" aria-hidden="true">
+                        <svg viewBox="0 0 200 50" preserveAspectRatio="none">
+                            <defs>
+                                <lineargradient id="sparkline-gradient-1" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="var(--accent-primary)" stop-opacity="0.3"></stop>
+                                    <stop offset="100%" stop-color="var(--accent-primary)" stop-opacity="0"></stop>
+                                </lineargradient>
+                            </defs>
+                            <path d="M0,45 Q20,42 40,40 T80,35 T120,30 T160,25 T200,20 L200,50 L0,50 Z" fill="url(#sparkline-gradient-1)"></path>
+                            <path d="M0,45 Q20,42 40,40 T80,35 T120,30 T160,25 T200,20" fill="none" stroke="var(--accent-primary)" stroke-width="2"></path>
+                        </svg>
+                    </div>
+                </article>
+
+                <!-- Response Time Stat -->
+                <article class="stat-card" role="listitem">
+                    <div class="stat-header">
+                        <div class="stat-icon warning" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-trend down" aria-label="Trending down (improved)">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                            </svg>
+                            -12ms
+                        </div>
+                    </div>
+                    <div class="stat-value" aria-describedby="response-label">
+                        142<span class="unit">ms</span>
+                    </div>
+                    <div class="stat-label" id="response-label">Avg Response Time</div>
+                    <div class="stat-sublabel">P95 latency: 289ms</div>
+                    <div class="stat-sparkline" aria-hidden="true">
+                        <svg viewBox="0 0 200 50" preserveAspectRatio="none">
+                            <defs>
+                                <lineargradient id="sparkline-gradient-2" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="var(--status-warning)" stop-opacity="0.3"></stop>
+                                    <stop offset="100%" stop-color="var(--status-warning)" stop-opacity="0"></stop>
+                                </lineargradient>
+                            </defs>
+                            <path d="M0,30 Q20,35 40,28 T80,38 T120,25 T160,32 T200,22 L200,50 L0,50 Z" fill="url(#sparkline-gradient-2)"></path>
+                            <path d="M0,30 Q20,35 40,28 T80,38 T120,25 T160,32 T200,22" fill="none" stroke="var(--status-warning)" stroke-width="2"></path>
+                        </svg>
+                    </div>
+                </article>
+
+                <!-- Active Users Stat -->
+                <article class="stat-card" role="listitem">
+                    <div class="stat-header">
+                        <div class="stat-icon info" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-trend up" aria-label="Trending up">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                            +847
+                        </div>
+                    </div>
+                    <div class="stat-value" aria-describedby="users-label">
+                        12,847
+                    </div>
+                    <div class="stat-label" id="users-label">Active Users</div>
+                    <div class="stat-sublabel">Currently online across all regions</div>
+                    <div class="stat-sparkline" aria-hidden="true">
+                        <svg viewBox="0 0 200 50" preserveAspectRatio="none">
+                            <defs>
+                                <lineargradient id="sparkline-gradient-3" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#63b3ed" stop-opacity="0.3"></stop>
+                                    <stop offset="100%" stop-color="#63b3ed" stop-opacity="0"></stop>
+                                </lineargradient>
+                            </defs>
+                            <path d="M0,40 Q20,38 40,35 T80,30 T120,28 T160,22 T200,15 L200,50 L0,50 Z" fill="url(#sparkline-gradient-3)"></path>
+                            <path d="M0,40 Q20,38 40,35 T80,30 T120,28 T160,22 T200,15" fill="none" stroke="#63b3ed" stroke-width="2"></path>
+                        </svg>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Control Panel -->
+        <section class="control-panel" aria-labelledby="control-panel-title">
+            <h2 id="control-panel-title" class="visually-hidden">Dashboard Controls</h2>
+
+            <div class="control-group">
+                <span class="control-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    Time Range
+                </span>
+
+                <fieldset class="time-range-selector" role="radiogroup" aria-label="Select time range">
+                    <legend class="visually-hidden">Time range options</legend>
+
+                    <input type="radio" name="timeRange" id="range-1h" value="1h">
+                    <label for="range-1h" class="time-range-option">1H</label>
+
+                    <input type="radio" name="timeRange" id="range-6h" value="6h">
+                    <label for="range-6h" class="time-range-option">6H</label>
+
+                    <input type="radio" name="timeRange" id="range-24h" value="24h" checked="">
+                    <label for="range-24h" class="time-range-option">24H</label>
+
+                    <input type="radio" name="timeRange" id="range-7d" value="7d">
+                    <label for="range-7d" class="time-range-option">7D</label>
+
+                    <input type="radio" name="timeRange" id="range-30d" value="30d">
+                    <label for="range-30d" class="time-range-option">30D</label>
+                </fieldset>
+
+                <div class="custom-date-wrapper">
+                    <input type="date" class="custom-date-input" aria-label="Select custom date" id="custom-date">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="auto-refresh">
+                    <span class="auto-refresh-label" id="auto-refresh-label">Auto-refresh</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="auto-refresh-toggle" aria-labelledby="auto-refresh-label" checked="">
+                        <span class="toggle-slider" aria-hidden="true"></span>
+                    </label>
+                </div>
+
+                <button class="refresh-btn" type="button" aria-label="Refresh dashboard data" id="refresh-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Update last updated time
+        function updateLastUpdatedTime() {
+            const timeElement = document.getElementById('last-update-time');
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            timeElement.textContent = timeString;
+            timeElement.setAttribute('datetime', now.toISOString());
+        }
+
+        // Initialize
+        updateLastUpdatedTime();
+
+        // Refresh button functionality
+        const refreshBtn = document.getElementById('refresh-btn');
+        const autoRefreshToggle = document.getElementById('auto-refresh-toggle');
+        let autoRefreshInterval = null;
+
+        function refreshData() {
+            refreshBtn.classList.add('loading');
+
+            // Simulate data refresh
+            setTimeout(() => {
+                updateLastUpdatedTime();
+                refreshBtn.classList.remove('loading');
+
+                // Announce to screen readers
+                const announcement = document.createElement('div');
+                announcement.setAttribute('role', 'status');
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.className = 'visually-hidden';
+                announcement.textContent = 'Dashboard data refreshed';
+                document.body.appendChild(announcement);
+
+                setTimeout(() => announcement.remove(), 1000);
+            }, 800);
+        }
+
+        refreshBtn.addEventListener('click', refreshData);
+
+        // Auto-refresh toggle
+        function toggleAutoRefresh() {
+            if (autoRefreshToggle.checked) {
+                autoRefreshInterval = setInterval(refreshData, 30000); // 30 seconds
+            } else {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        autoRefreshToggle.addEventListener('change', toggleAutoRefresh);
+        toggleAutoRefresh(); // Initialize based on default state
+
+        // Time range selection
+        const timeRangeInputs = document.querySelectorAll('input[name="timeRange"]');
+        timeRangeInputs.forEach(input => {
+            input.addEventListener('change', (e) => {
+                console.log('Time range changed to:', e.target.value);
+                refreshData();
+            });
+        });
+
+        // Custom date selection
+        const customDateInput = document.getElementById('custom-date');
+        customDateInput.addEventListener('change', (e) => {
+            console.log('Custom date selected:', e.target.value);
+            // Deselect time range options
+            timeRangeInputs.forEach(input => input.checked = false);
+            refreshData();
+        });
+
+        // Mobile menu toggle (basic implementation)
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+            mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
+            // In a full implementation, this would toggle the mobile menu visibility
+        });
+
+        // Keyboard navigation for time range selector
+        document.querySelector('.time-range-selector').addEventListener('keydown', (e) => {
+            const options = Array.from(timeRangeInputs);
+            const currentIndex = options.findIndex(opt => opt.checked);
+
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                const nextIndex = (currentIndex + 1) % options.length;
+                options[nextIndex].checked = true;
+                options[nextIndex].focus();
+                options[nextIndex].dispatchEvent(new Event('change'));
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const prevIndex = (currentIndex - 1 + options.length) % options.length;
+                options[prevIndex].checked = true;
+                options[prevIndex].focus();
+                options[prevIndex].dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+
+
+</body></html>

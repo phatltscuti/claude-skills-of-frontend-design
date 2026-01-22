@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!-- saved from url=(0064)file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Dashboard</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-primary: #1e40af;
+      --color-primary-hover: #1e3a8a;
+      --color-text: #1e293b;
+      --color-text-muted: #64748b;
+      --color-border: #e2e8f0;
+      --color-success: #16a34a;
+      --color-warning: #d97706;
+      --color-error: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Skip link for accessibility */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--color-primary);
+      color: white;
+      padding: 8px 16px;
+      z-index: 100;
+      transition: top 0.2s;
+    }
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: var(--color-primary);
+      text-decoration: none;
+    }
+
+    .nav-brand svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 8px 16px;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus {
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+
+    .nav-links a[aria-current="page"] {
+      background: #eff6ff;
+      color: var(--color-primary);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--color-text);
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* Hero Stats Section */
+    .hero-stats {
+      margin-bottom: 24px;
+    }
+
+    .hero-stats h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .stat-icon.success { background: #dcfce7; color: var(--color-success); }
+    .stat-icon.warning { background: #fef3c7; color: var(--color-warning); }
+    .stat-icon.info { background: #dbeafe; color: var(--color-primary); }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-change {
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-change.positive { color: var(--color-success); }
+    .stat-change.negative { color: var(--color-error); }
+
+    /* Control Panel */
+    .control-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    .control-select {
+      padding: 8px 32px 8px 12px;
+      font-size: 0.875rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+      appearance: none;
+      cursor: pointer;
+      min-width: 140px;
+    }
+
+    .control-select:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      border: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-primary:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .last-updated {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Status indicator */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-success);
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        background: var(--color-surface);
+        flex-direction: column;
+        padding: 8px;
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .mobile-menu-btn {
+        display: block;
+      }
+
+      .control-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .control-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .control-select {
+        flex: 1;
+      }
+
+      .btn {
+        justify-content: center;
+      }
+
+      .last-updated {
+        margin-left: 0;
+        text-align: center;
+      }
+    }
+
+    /* Focus visible for keyboard navigation */
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#main-content" class="skip-link">Skip to main content</a>
+
+  <nav class="top-nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" class="nav-brand" aria-label="Operations Dashboard Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        Ops Dashboard
+      </a>
+
+      <button class="mobile-menu-btn" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 12h18M3 6h18M3 18h18"></path>
+        </svg>
+      </button>
+
+      <ul class="nav-links" id="nav-menu" role="menubar">
+        <li role="none"><a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" role="menuitem" aria-current="page">Overview</a></li>
+        <li role="none"><a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" role="menuitem">Services</a></li>
+        <li role="none"><a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" role="menuitem">Incidents</a></li>
+        <li role="none"><a href="file:///C:/Users/ADMIN/Documents/AI_QUEST_LTP/ops-dashboard.html#" role="menuitem">Reports</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <section class="hero-stats" aria-labelledby="stats-heading">
+      <h1 id="stats-heading">System Overview</h1>
+      <div class="stats-grid" role="list">
+        <article class="stat-card" role="listitem" aria-label="System uptime statistic">
+          <div class="stat-header">
+            <span class="stat-label">System Uptime</span>
+            <div class="stat-icon success" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value">99.97%</div>
+          <div class="stat-change positive" aria-label="Increased by 0.12% from last period">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 15l-6-6-6 6"></path>
+            </svg>
+            +0.12% from last month
+          </div>
+        </article>
+
+        <article class="stat-card" role="listitem" aria-label="Active requests statistic">
+          <div class="stat-header">
+            <span class="stat-label">Active Requests</span>
+            <div class="stat-icon info" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value">2,847</div>
+          <div class="stat-change positive" aria-label="Increased by 8.3% from last period">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 15l-6-6-6 6"></path>
+            </svg>
+            +8.3% from last hour
+          </div>
+        </article>
+
+        <article class="stat-card" role="listitem" aria-label="Open incidents statistic">
+          <div class="stat-header">
+            <span class="stat-label">Open Incidents</span>
+            <div class="stat-icon warning" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value">3</div>
+          <div class="stat-change negative" aria-label="Increased by 2 from last period">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+            +2 from yesterday
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="control-panel" aria-labelledby="controls-heading">
+      <h2 id="controls-heading" class="visually-hidden">Dashboard Controls</h2>
+
+      <div class="control-group">
+        <label for="time-range">Time Range</label>
+        <select id="time-range" class="control-select">
+          <option value="1h">Last 1 hour</option>
+          <option value="6h">Last 6 hours</option>
+          <option value="24h" selected="">Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="auto-refresh">Auto Refresh</label>
+        <select id="auto-refresh" class="control-select">
+          <option value="off">Off</option>
+          <option value="30" selected="">30 seconds</option>
+          <option value="60">1 minute</option>
+          <option value="300">5 minutes</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-primary" aria-label="Refresh dashboard data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M23 4v6h-6"></path>
+            <path d="M1 20v-6h6"></path>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Refresh
+        </button>
+
+      <span class="last-updated" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        Last updated: <time datetime="2026-01-22T03:29:15.637Z">10:29:15</time>
+      </span>
+    </section>
+  </main>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.querySelector('.mobile-menu-btn');
+    const navLinks = document.querySelector('.nav-links');
+
+    menuBtn.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Refresh button functionality
+    const refreshBtn = document.querySelector('.btn-primary');
+    const lastUpdated = document.querySelector('.last-updated time');
+
+    refreshBtn.addEventListener('click', () => {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString();
+      lastUpdated.textContent = timeStr;
+      lastUpdated.setAttribute('datetime', now.toISOString());
+
+      // Visual feedback
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'Refreshing...';
+      setTimeout(() => {
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M23 4v6h-6"/>
+            <path d="M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Refresh
+        `;
+      }, 500);
+    });
+
+    // Auto-refresh functionality
+    let refreshInterval = null;
+    const autoRefreshSelect = document.getElementById('auto-refresh');
+
+    function setAutoRefresh(seconds) {
+      if (refreshInterval) clearInterval(refreshInterval);
+      if (seconds > 0) {
+        refreshInterval = setInterval(() => {
+          refreshBtn.click();
+        }, seconds * 1000);
+      }
+    }
+
+    autoRefreshSelect.addEventListener('change', (e) => {
+      setAutoRefresh(parseInt(e.target.value, 10));
+    });
+
+    // Initialize with default value
+    setAutoRefresh(parseInt(autoRefreshSelect.value, 10));
+  </script>
+
+
+</body></html>
